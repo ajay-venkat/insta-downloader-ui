@@ -283,3 +283,4 @@ def extract_instagram_urls(urls: list[str], cookies_text: str | None = None) -> 
         "ffmpeg_available": has_ffmpeg(),
         "runtime": "vercel" if is_vercel_runtime() else "local",
     }
+

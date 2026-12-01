@@ -25,3 +25,4 @@ class handler(BaseHTTPRequestHandler):
                 "runtime": "vercel" if is_vercel_runtime() else "local",
             },
         )
+

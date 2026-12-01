@@ -1,0 +1,6 @@
+local_dev.py
+insta_downloader.py
+__pycache__/
+*.pyc
+downloads/
+.git/

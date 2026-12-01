@@ -36,3 +36,4 @@ class handler(BaseHTTPRequestHandler):
         payload = extract_instagram_urls(cleaned, cookies_text=cookies_text)
         status = 200 if payload["results"] or not payload["errors"] else 422
         send_json(self, status, payload)
+

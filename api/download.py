@@ -110,3 +110,4 @@ class handler(BaseHTTPRequestHandler):
             send_json(self, 502, {"error": f"Failed to reach CDN: {exc.reason}", "fallback": "direct"})
         except Exception as exc:
             send_json(self, 500, {"error": f"Proxy download error: {exc}", "fallback": "direct"})
+

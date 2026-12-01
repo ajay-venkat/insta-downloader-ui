@@ -37,3 +37,4 @@ def read_json_body(handler: BaseHTTPRequestHandler, max_bytes: int = 1_048_576) 
     if not isinstance(data, dict):
         raise ValueError("JSON body must be an object")
     return data
+

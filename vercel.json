@@ -4,7 +4,8 @@
   "functions": {
     "api/**/*.py": {
       "maxDuration": 30,
-      "excludeFiles": "{tests/**,__pycache__/**,*.pyc,insta_downloader.py,server.py}"
+      "excludeFiles": "{tests/**,__pycache__/**,*.pyc,insta_downloader.py,local_dev.py}"
     }
   }
 }
+
