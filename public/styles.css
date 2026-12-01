@@ -388,7 +388,8 @@ button:disabled {
   color: var(--muted);
 }
 
-.carousel-pill {
+.carousel-pill,
+.platform-pill {
   font-size: 0.75rem;
   font-weight: 600;
   padding: 4px 10px;
@@ -396,6 +397,24 @@ button:disabled {
   background: rgba(139, 92, 246, 0.16);
   color: #c4b5fd;
   border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.platform-pill.youtube {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.platform-pill.instagram {
+  background: rgba(236, 72, 153, 0.15);
+  color: #f9a8d4;
+  border-color: rgba(236, 72, 153, 0.35);
+}
+
+.post-pills {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .media-grid {

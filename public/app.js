@@ -31,7 +31,7 @@ function showToast(message) {
   els.toast.textContent = message;
   els.toast.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 3600);
+  toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 3800);
 }
 
 function formatDuration(seconds) {
@@ -81,7 +81,7 @@ function saveToHistory(results) {
     const filtered = existing.filter((entry) => entry.url !== group.source_url);
     filtered.unshift({
       url: group.source_url,
-      label: `${group.uploader || "instagram"} • ${group.title || "Media"}`.slice(0, 70),
+      label: `${group.uploader || group.platform || "media"} • ${group.title || "Video"}`.slice(0, 70),
       time: now,
     });
     existing.splice(0, existing.length, ...filtered.slice(0, 8));
@@ -161,14 +161,24 @@ function renderErrors(errors) {
   }
 }
 
-async function triggerDownload(url, filename, buttonEl) {
+function buildDownloadUrl(videoUrl, audioUrl, filename, inline = false) {
+  const params = new URLSearchParams({
+    url: videoUrl,
+    filename,
+  });
+  if (audioUrl) params.set("audio_url", audioUrl);
+  if (inline) params.set("inline", "true");
+  return `/api/download?${params.toString()}`;
+}
+
+async function triggerDownload(videoUrl, audioUrl, filename, buttonEl) {
   const originalText = buttonEl.textContent;
   buttonEl.disabled = true;
-  buttonEl.textContent = "Preparing…";
+  buttonEl.textContent = audioUrl ? "Merging & saving…" : "Downloading…";
 
   try {
-    const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
-    const res = await fetch(proxyUrl);
+    const downloadUrl = buildDownloadUrl(videoUrl, audioUrl, filename, false);
+    const res = await fetch(downloadUrl);
 
     if (res.ok) {
       const blob = await res.blob();
@@ -185,16 +195,15 @@ async function triggerDownload(url, filename, buttonEl) {
     }
 
     const errData = await res.json().catch(() => ({}));
-    if (res.status === 413 || errData.fallback === "direct") {
-      window.open(url, "_blank", "noopener,noreferrer");
-      showToast("File is over Vercel's 4.5 MB proxy limit — opened direct CDN stream in a new tab.");
+    if (errData.fallback === "direct" && !audioUrl) {
+      window.open(videoUrl, "_blank", "noopener,noreferrer");
+      showToast("Opened direct stream in a new tab.");
       return;
     }
 
     showToast(errData.error || `Download failed (HTTP ${res.status})`);
-  } catch {
-    window.open(url, "_blank", "noopener,noreferrer");
-    showToast("Opened direct CDN stream in a new tab.");
+  } catch (err) {
+    showToast(`Download failed: ${err.message}`);
   } finally {
     buttonEl.disabled = false;
     buttonEl.textContent = originalText;
@@ -209,7 +218,7 @@ function buildMediaCard(item) {
   preview.className = "media-preview";
 
   const img = document.createElement("img");
-  img.alt = item.title || "Instagram media thumbnail";
+  img.alt = item.title || "Media thumbnail";
   img.loading = "lazy";
   if (item.thumbnail) {
     img.src = item.thumbnail;
@@ -241,17 +250,24 @@ function buildMediaCard(item) {
   for (const fmt of item.formats || []) {
     const opt = document.createElement("option");
     opt.value = fmt.url;
+    opt.dataset.audioUrl = fmt.audio_url || "";
     opt.dataset.ext = fmt.ext || "mp4";
     opt.textContent = fmt.label;
     select.appendChild(opt);
   }
 
   previewBtn.addEventListener("click", () => {
+    const chosen = select.selectedOptions[0];
     const selectedUrl = select.value;
+    const audioUrl = chosen?.dataset.audioUrl || "";
+    const ext = chosen?.dataset.ext || "mp4";
     if (!selectedUrl) return;
+
+    const previewSrc = buildDownloadUrl(selectedUrl, audioUrl, `preview.${ext}`, true);
+
     if (!videoEl) {
       videoEl = document.createElement("video");
-      videoEl.src = selectedUrl;
+      videoEl.src = previewSrc;
       videoEl.controls = true;
       videoEl.playsInline = true;
       videoEl.preload = "metadata";
@@ -267,6 +283,9 @@ function buildMediaCard(item) {
         videoEl.pause();
         previewBtn.textContent = "Play Preview";
       } else {
+        if (videoEl.getAttribute("src") !== previewSrc) {
+          videoEl.src = previewSrc;
+        }
         videoEl.play().catch(() => {});
         previewBtn.textContent = "Show Thumbnail";
       }
@@ -284,8 +303,9 @@ function buildMediaCard(item) {
   downloadBtn.addEventListener("click", () => {
     const chosen = select.selectedOptions[0];
     const ext = chosen?.dataset.ext || "mp4";
-    const base = (item.filename || "instagram_video.mp4").replace(/\.[^.]+$/, "");
-    triggerDownload(select.value, `${base}.${ext}`, downloadBtn);
+    const audioUrl = chosen?.dataset.audioUrl || "";
+    const base = (item.filename || "media_video.mp4").replace(/\.[^.]+$/, "");
+    triggerDownload(select.value, audioUrl, `${base}.${ext}`, downloadBtn);
   });
 
   const copyBtn = document.createElement("button");
@@ -319,21 +339,33 @@ function renderResults(results) {
     const meta = document.createElement("div");
     const title = document.createElement("h3");
     title.className = "post-meta-title";
-    title.textContent = group.title || "Instagram Media";
+    title.textContent = group.title || "Extracted Media";
 
     const sub = document.createElement("p");
     sub.className = "post-meta-sub";
-    sub.textContent = `@${group.uploader || "instagram"} • ${group.items.length} item${group.items.length === 1 ? "" : "s"}`;
+    sub.textContent = `${group.uploader || group.platform || "creator"} • ${group.items.length} item${group.items.length === 1 ? "" : "s"}`;
 
     meta.append(title, sub);
     header.appendChild(meta);
 
+    const pills = document.createElement("div");
+    pills.className = "post-pills";
+
+    if (group.platform) {
+      const platPill = document.createElement("span");
+      platPill.className = `platform-pill ${group.platform}`;
+      platPill.textContent = group.platform === "youtube" ? "YouTube" : "Instagram";
+      pills.appendChild(platPill);
+    }
+
     if (group.is_carousel) {
       const pill = document.createElement("span");
       pill.className = "carousel-pill";
-      pill.textContent = `Carousel (${group.items.length})`;
-      header.appendChild(pill);
+      pill.textContent = `Playlist / Carousel (${group.items.length})`;
+      pills.appendChild(pill);
     }
+
+    header.appendChild(pills);
 
     const grid = document.createElement("div");
     grid.className = "media-grid";
@@ -355,8 +387,8 @@ async function checkHealth() {
     const mode = data.runtime === "vercel" ? "Vercel Serverless" : "Local Server";
     els.statusText.textContent = `${mode} • yt-dlp ${data.yt_dlp_version}`;
     els.footerNote.textContent = data.ffmpeg
-      ? "Local ffmpeg detected"
-      : "Serverless mode (single-file MP4 streams)";
+      ? "ffmpeg enabled (HD Video + Audio merging)"
+      : "Direct single-file MP4 streams";
   } catch {
     els.statusText.textContent = "API unreachable";
   }
@@ -427,7 +459,7 @@ els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const urls = parseUrls(els.urlsInput.value);
   if (!urls.length) {
-    renderErrors([{ url: "Input required", error: "Paste at least one Instagram post, reel, or IGTV URL." }]);
+    renderErrors([{ url: "Input required", error: "Paste at least one Instagram or YouTube URL." }]);
     return;
   }
 
@@ -460,4 +492,3 @@ els.form.addEventListener("submit", async (event) => {
 
 loadSavedState();
 checkHealth();
-

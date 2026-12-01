@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InstaSave — Instagram Video &amp; Reel Downloader</title>
+  <title>MediaSave — Instagram &amp; YouTube Downloader</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -17,14 +17,12 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
           </svg>
         </span>
         <div>
-          <span class="brand-name">InstaSave</span>
-          <span class="brand-sub">yt-dlp Web UI</span>
+          <span class="brand-name">MediaSave</span>
+          <span class="brand-sub">Instagram &amp; YouTube Downloader</span>
         </div>
       </div>
 
@@ -37,14 +35,14 @@
 
   <main class="container main-content">
     <section class="hero">
-      <h1>Download Instagram Reels, Posts &amp; Carousels</h1>
-      <p>Paste one or more Instagram links below to inspect available video &amp; audio streams and save them in the highest quality.</p>
+      <h1>Download Instagram &amp; YouTube Videos with Audio</h1>
+      <p>Paste Instagram Reels, Posts, Carousels, or YouTube Videos &amp; Shorts to save in HD MP4 or audio-only formats.</p>
     </section>
 
     <section class="panel input-panel">
       <form id="extract-form">
         <div class="field-header">
-          <label for="urls-input">Instagram URL(s)</label>
+          <label for="urls-input">Instagram or YouTube URL(s)</label>
           <div class="field-actions">
             <button type="button" id="paste-btn" class="btn-ghost">Paste</button>
             <button type="button" id="clear-btn" class="btn-ghost">Clear</button>
@@ -54,7 +52,7 @@
         <textarea
           id="urls-input"
           rows="3"
-          placeholder="https://www.instagram.com/reel/XXXXXXXX/&#10;https://www.instagram.com/p/YYYYYYYY/"
+          placeholder="https://www.instagram.com/reel/XXXXXXXX/&#10;https://www.youtube.com/watch?v=YYYYYYYYYYY&#10;https://youtu.be/ZZZZZZZZZZZ"
           spellcheck="false"
           autocomplete="off"
         ></textarea>
@@ -84,7 +82,7 @@
         <div id="cookies-drawer" class="cookies-drawer hidden">
           <div class="cookies-info">
             <strong>Optional Netscape <code>cookies.txt</code></strong>
-            <p>Needed for private posts, age-gated videos, or if Instagram rate-limits cloud IPs. Cookies are sent only with your extraction request and deleted immediately after.</p>
+            <p>Needed for private/age-gated posts or if Instagram/YouTube rate-limits cloud IPs. Cookies are sent only with your extraction request and deleted immediately after.</p>
           </div>
 
           <div class="cookies-controls">
@@ -134,4 +132,3 @@
   <script src="/app.js"></script>
 </body>
 </html>
-
