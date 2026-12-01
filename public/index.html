@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaSave — Instagram Video &amp; Reel Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">InstaSave</span>
+          <span class="brand-sub">yt-dlp Web UI</span>
+        </div>
+      </div>
+
+      <div id="status-pill" class="status-pill" title="Backend runtime status">
+        <span class="dot"></span>
+        <span id="status-text">Checking runtime…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Download Instagram Reels, Posts &amp; Carousels</h1>
+      <p>Paste one or more Instagram links below to inspect available video &amp; audio streams and save them in the highest quality.</p>
+    </section>
+
+    <section class="panel input-panel">
+      <form id="extract-form">
+        <div class="field-header">
+          <label for="urls-input">Instagram URL(s)</label>
+          <div class="field-actions">
+            <button type="button" id="paste-btn" class="btn-ghost">Paste</button>
+            <button type="button" id="clear-btn" class="btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <textarea
+          id="urls-input"
+          rows="3"
+          placeholder="https://www.instagram.com/reel/XXXXXXXX/&#10;https://www.instagram.com/p/YYYYYYYY/"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+
+        <div class="form-footer">
+          <button
+            type="button"
+            id="cookies-toggle"
+            class="btn-secondary"
+            aria-expanded="false"
+            aria-controls="cookies-drawer"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Cookies &amp; Auth</span>
+            <span id="cookies-badge" class="badge hidden">Loaded</span>
+          </button>
+
+          <button type="submit" id="fetch-btn" class="btn-primary">
+            <span class="btn-label">Fetch Media</span>
+            <span class="spinner hidden" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div id="cookies-drawer" class="cookies-drawer hidden">
+          <div class="cookies-info">
+            <strong>Optional Netscape <code>cookies.txt</code></strong>
+            <p>Needed for private posts, age-gated videos, or if Instagram rate-limits cloud IPs. Cookies are sent only with your extraction request and deleted immediately after.</p>
+          </div>
+
+          <div class="cookies-controls">
+            <label class="file-upload">
+              <input type="file" id="cookies-file" accept=".txt,text/plain" />
+              <span>Upload cookies.txt</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-cookies" />
+              <span>Remember in this browser</span>
+            </label>
+            <button type="button" id="clear-cookies-btn" class="btn-ghost">Clear cookies</button>
+          </div>
+
+          <textarea
+            id="cookies-input"
+            rows="4"
+            placeholder="# Netscape HTTP Cookie File&#10;.instagram.com&#9;TRUE&#9;/&#9;TRUE&#9;..."
+            spellcheck="false"
+          ></textarea>
+        </div>
+      </form>
+    </section>
+
+    <section id="errors-container" class="stack hidden" aria-live="polite"></section>
+
+    <section id="results-container" class="stack" aria-live="polite"></section>
+
+    <section id="history-section" class="panel history-panel hidden">
+      <div class="field-header">
+        <h2>Recent Links</h2>
+        <button type="button" id="clear-history-btn" class="btn-ghost">Clear history</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Only download content you own or have permission to save.</span>
+      <span id="footer-note">Powered by yt-dlp</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
