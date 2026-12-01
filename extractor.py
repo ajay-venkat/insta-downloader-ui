@@ -61,7 +61,7 @@ def is_allowed_media_url(raw_url: str) -> bool:
 def sanitize_filename(name: str, fallback: str = "instagram_video") -> str:
     cleaned = re.sub(r'[\\/:*?"<>|\r\n]+', "_", (name or "").strip())
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" ._")
-    return (cleaned[:80] if cleaned else fallback)
+    return cleaned[:80] if cleaned else fallback
 
 
 def _format_size(num_bytes: int | float | None) -> str | None:
@@ -86,8 +86,6 @@ def _classify_formats(entry: dict[str, Any]) -> list[dict[str, Any]]:
         url = fmt.get("url")
         if not url or url in seen_urls:
             continue
-        # Skip manifest-only HLS/DASH playlists when direct media URLs exist,
-        # unless needed later, as browsers cannot save m3u8 directly as mp4.
         protocol = (fmt.get("protocol") or "").lower()
         if "m3u8" in protocol or protocol == "http_dash_segments":
             continue
@@ -283,4 +281,3 @@ def extract_instagram_urls(urls: list[str], cookies_text: str | None = None) -> 
         "ffmpeg_available": has_ffmpeg(),
         "runtime": "vercel" if is_vercel_runtime() else "local",
     }
-
